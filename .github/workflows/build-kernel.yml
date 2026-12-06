@@ -201,7 +201,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential patch curl git unzip zip ca-certificates \
-            python3 pkg-config ninja-build meson cmake \
+            python3 python3-mako pkg-config ninja-build meson cmake \
             libdrm-dev libwayland-dev wayland-protocols libsystemd-dev \
             libpciaccess-dev libelf-dev libxml2-dev libpcre2-dev \
             libexpat1-dev zlib1g-dev libzstd-dev \
