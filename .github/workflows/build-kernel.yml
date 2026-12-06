@@ -304,6 +304,7 @@ jobs:
             -Dllvm=disabled -Dshared-llvm=disabled \
             -Dshared-glapi=disabled -Dglx=disabled \
             -Dbuild-tests=false \
+            -Dzstd=disabled \
             -Dvalgrind=disabled -Dlibunwind=disabled \
             -Db_lundef=false
           # freedreno-kmds 在部分版本已移除，动态探测
