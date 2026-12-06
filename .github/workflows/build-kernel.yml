@@ -206,6 +206,7 @@ jobs:
             libpciaccess-dev libelf-dev libxml2-dev libpcre2-dev \
             libexpat1-dev zlib1g-dev libzstd-dev \
             glslang-dev glslang-tools \
+            spirv-tools \
             gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 
       - name: Fetch proprietary assets (sysroot / adbd apex / VINTF)
