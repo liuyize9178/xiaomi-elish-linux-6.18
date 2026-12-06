@@ -56,8 +56,7 @@ jobs:
           cp -r ci-assets/firmware/. firmware/
           for p in boot_a vendor_boot_a dtbo_a; do
             if [ -f "ci-assets/partitions/${p}.img.xz" ]; then
-              xz -dkf "ci-assets/partitions/${p}.img.xz"
-              mv "${p}.img" "backups/stock/${p}.img"
+              xz -dkf "ci-assets/partitions/${p}.img.xz" -c > "backups/stock/${p}.img"
             fi
           done
           cp ci-assets/cmdline.txt ci-assets/running.config backups/stock/ 2>/dev/null || true
@@ -237,9 +236,11 @@ jobs:
           curl -fL "https://gitlab.freedesktop.org/mesa/libdrm/-/archive/libdrm-2.4.123/libdrm-libdrm-2.4.123.tar.gz" -o libdrm.tar.gz
           tar -xzf libdrm.tar.gz
           cd libdrm-libdrm-2.4.123
-          meson setup build --buildtype=release -Denable-tests=false -Denable-udev-rules=false \
-            -Dintel-gpu-tests=false -Damdgpu-tests=false -Dnouveau-tests=false
-          ninja -C build libdrm.a
+          meson setup build --buildtype=release \
+            -Ddefault_library=static \
+            -Dtests=false -Dudev=false -Dvalgrind=disabled \
+            -Dinstall-test-programs=false -Dcairo-tests=disabled -Dman-pages=disabled
+          ninja -C build
           cp build/libdrm.a "${GITHUB_WORKSPACE}/build/android-sysroot/libdrm.a"
           ls -la "${GITHUB_WORKSPACE}/build/android-sysroot/libdrm.a"
 
@@ -279,13 +280,14 @@ jobs:
             -Dvulkan-drivers=freedreno \
             -Dvulkan-layers= \
             -Dgallium-drivers= \
-            -Dgl=disabled -Dgles=disabled -Degl=disabled -Dgbm=disabled \
-            -Dopengl=false -Dlibglvnd=false \
+            -Dgles1=disabled -Dgles2=disabled -Degl=disabled \
+            -Dgbm=disabled -Dopengl=false -Dglvnd=disabled \
             -Dllvm=disabled -Dshared-llvm=disabled \
-            -Dshared-glapi=disabled \
-            -Dglx=disabled -Dgtests=disabled \
-            -Dvalgrind=disabled -Db_lundef=false
-          # freedreno-kmds 选项在部分版本已移除，动态探测
+            -Dshared-glapi=disabled -Dglx=disabled \
+            -Dgtests=disabled -Dbuild-tests=false \
+            -Dvalgrind=disabled -Dlibunwind=disabled \
+            -Db_lundef=false
+          # freedreno-kmds 在部分版本已移除，动态探测
           if meson configure build-android 2>/dev/null | grep -q "freedreno-kmds"; then
             meson configure build-android -Dfreedreno-kmds=kgsl
           fi
@@ -342,8 +344,7 @@ jobs:
           git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${ASSETS_REPO}.git" ci-assets
           mkdir -p backups/stock
           for p in boot_a vendor_boot_a dtbo_a; do
-            xz -dkf "ci-assets/partitions/${p}.img.xz"
-            mv "${p}.img" "backups/stock/${p}.img"
+            xz -dkf "ci-assets/partitions/${p}.img.xz" -c > "backups/stock/${p}.img"
           done
           rm -rf ci-assets
           ls -la backups/stock/
