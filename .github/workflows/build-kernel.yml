@@ -294,6 +294,8 @@ jobs:
           meson setup build-android --cross-file cross-file \
             -Dbuildtype=release \
             -Dplatforms=android \
+            -Dandroid-stub=true \
+            -Dandroid-libbacktrace=disabled \
             -Dvulkan-drivers=freedreno \
             -Dvulkan-layers= \
             -Dgallium-drivers= \
