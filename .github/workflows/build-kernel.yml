@@ -285,9 +285,9 @@ jobs:
           cpu = 'aarch64'
           endian = 'little'
           [built-in options]
-          c_args = ['-DANDROID', '-D_GNU_SOURCE', '-D__USE_GNU', '-I/usr/include']
+          c_args = ['-DANDROID', '-D_GNU_SOURCE', '-D__USE_GNU', '-I/usr/include', '-DETIME=62']
           c_link_args = ['-landroid']
-          cpp_args = ['-DANDROID', '-D_GNU_SOURCE', '-D__USE_GNU', '-I/usr/include']
+          cpp_args = ['-DANDROID', '-D_GNU_SOURCE', '-D__USE_GNU', '-I/usr/include', '-DETIME=62']
           cpp_link_args = ['-landroid']
           [properties]
           needs_exe_wrapper = true
