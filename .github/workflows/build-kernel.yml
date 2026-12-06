@@ -101,10 +101,10 @@ jobs:
           set -euo pipefail
           REPO="${GITHUB_WORKSPACE}"
           OUT="${REPO}/out-${KERNEL_VER}"
-          make O="$OUT" ARCH=arm64 defconfig
+          make O="$OUT" CROSS_COMPILE=aarch64-linux-gnu- ARCH=arm64 defconfig
           ./scripts/kconfig/merge_config.sh -m -O "$OUT" "$OUT/.config" \
             "${REPO}/config/elish-6.18.32-android.fragment"
-          make O="$OUT" ARCH=arm64 olddefconfig
+          make O="$OUT" CROSS_COMPILE=aarch64-linux-gnu- ARCH=arm64 olddefconfig
           echo "--- 关键配置校验 ---"
           grep -E '^(CONFIG_LOCALVERSION|CONFIG_ARM64_VA_BITS|CONFIG_QCOM_QSEECOM|CONFIG_DRM_MSM=|CONFIG_ANDROID_BINDER_IPC|CONFIG_LRU_GEN|CONFIG_DRM_PANEL_NOVATEK_NT36523|CONFIG_BACKLIGHT_KTZ8866|CONFIG_BATTERY_BQ27XXX_I2C|CONFIG_SCSI_UFS_QCOM|CONFIG_ATH11K_PCI|CONFIG_BT_HCIUART_QCA|CONFIG_ZRAM|CONFIG_EROFS_FS|CONFIG_F2FS_FS|CONFIG_DEFAULT_BBR|CONFIG_PSTORE_CONSOLE|CONFIG_EXTRA_FIRMWARE_DIR)=' "$OUT/.config" | sort
 
@@ -113,8 +113,8 @@ jobs:
         run: |
           set -euo pipefail
           OUT="${GITHUB_WORKSPACE}/out-${KERNEL_VER}"
-          make -j$(nproc) O="$OUT" ARCH=arm64 Image Image.gz modules
-          make -j$(nproc) O="$OUT" ARCH=arm64 DTC_FLAGS="-@" \
+          make -j$(nproc) O="$OUT" CROSS_COMPILE=aarch64-linux-gnu- ARCH=arm64 Image Image.gz modules
+          make -j$(nproc) O="$OUT" CROSS_COMPILE=aarch64-linux-gnu- ARCH=arm64 DTC_FLAGS="-@" \
             qcom/sm8250-xiaomi-elish-boe.dtb qcom/sm8250-xiaomi-elish-csot.dtb
           ls -la "$OUT/arch/arm64/boot/Image" "$OUT/arch/arm64/boot/Image.gz"
 
@@ -126,7 +126,7 @@ jobs:
           REPO="${GITHUB_WORKSPACE}"
           rm -rf "${REPO}/ashmem-build"; mkdir -p "${REPO}/ashmem-build"
           cp "$REPO/src/ashmem_elish/Makefile" "$REPO/src/ashmem_elish/ashmem_linux.c" "${REPO}/ashmem-build/"
-          make -j$(nproc) -C "${REPO}/linux-${KERNEL_VER}" O="$OUT" ARCH=arm64 \
+          make -j$(nproc) -C "${REPO}/linux-${KERNEL_VER}" O="$OUT" CROSS_COMPILE=aarch64-linux-gnu- ARCH=arm64 \
             M="${REPO}/ashmem-build" modules
           aarch64-linux-gnu-strip --strip-debug "${REPO}/ashmem-build/ashmem_linux.ko"
           mkdir -p "${REPO}/dist"
@@ -143,11 +143,11 @@ jobs:
           cp "$OUT/arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-boe.dtb" "${REPO}/dist/dtbs/"
           cp "$OUT/arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-csot.dtb" "${REPO}/dist/dtbs/"
           cp "$OUT/.config" "${REPO}/dist/config-6.18.32-elish"
-          KREL=$(make -s -C "${REPO}/linux-${KERNEL_VER}" O="$OUT" ARCH=arm64 kernelrelease)
+          KREL=$(make -s -C "${REPO}/linux-${KERNEL_VER}" O="$OUT" CROSS_COMPILE=aarch64-linux-gnu- ARCH=arm64 kernelrelease)
           echo "KERNELRELEASE=${KREL}"
           echo "$KREL" > "${REPO}/dist/kernelrelease.txt"
           rm -rf "${REPO}/modules-stage"; mkdir -p "${REPO}/modules-stage"
-          make -C "${REPO}/linux-${KERNEL_VER}" O="$OUT" ARCH=arm64 \
+          make -C "${REPO}/linux-${KERNEL_VER}" O="$OUT" CROSS_COMPILE=aarch64-linux-gnu- ARCH=arm64 \
             INSTALL_MOD_PATH="${REPO}/modules-stage" INSTALL_MOD_STRIP=1 modules_install
           tar -C "${REPO}/modules-stage" -czf "${REPO}/dist/modules-${KREL}.tar.gz" lib/modules
           for vmod in \
@@ -284,7 +284,7 @@ jobs:
             -Dgbm=disabled -Dopengl=false -Dglvnd=disabled \
             -Dllvm=disabled -Dshared-llvm=disabled \
             -Dshared-glapi=disabled -Dglx=disabled \
-            -Dgtests=disabled -Dbuild-tests=false \
+            -Dbuild-tests=false \
             -Dvalgrind=disabled -Dlibunwind=disabled \
             -Db_lundef=false
           # freedreno-kmds 在部分版本已移除，动态探测
