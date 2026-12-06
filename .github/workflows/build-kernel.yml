@@ -271,7 +271,7 @@ jobs:
           cd "mesa-${MESA_VER}"
           patch -p1 < "${GITHUB_WORKSPACE}/patches/0002-mesa-turnip-elish618-gralloc-linear.patch"
           # Patch meson.build ETIME check (cross-compiler can't probe errno.h)
-          python3 -c "s=open('meson.build').read(); s=s.replace(chr(10).join(['if cc.get_define(\x27ETIME\x27, prefix : \x27#include <errno.h>\x27) == \x27\x27','  pre_args += \x27-DETIME=ETIMEDOUT\x27','endif']), 'pre_args += \x27-DETIME=ETIMEDOUT\x27'); open('meson.build','w').write(s)"
+          python3 -c "s=open('meson.build').read(); s=s.replace(chr(10).join(['if cc.get_define(\x27ETIME\x27, prefix : \x27#include <errno.h>\x27) == \x27\x27','  pre_args += \x27-DETIME=ETIMEDOUT\x27','endif']), 'pre_args += \x27-DETIME=ETIMEDOUT\x27'); s=s.replace(chr(10).join(['if not cc.has_function(\x27clock_gettime\x27, prefix : \x27#define _GNU_SOURCE\\n#include <time.h>\x27)','  dep_rt = cc.find_library(\x27rt\x27)','else','  dep_rt = []','endif']), 'dep_rt = []'); open('meson.build','w').write(s)"
           export PATH="${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin:${PATH}"
           cat > cross-file <<'EOF'
           [binaries]
