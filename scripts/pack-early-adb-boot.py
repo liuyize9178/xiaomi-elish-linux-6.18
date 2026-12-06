@@ -1721,7 +1721,8 @@ def build_overlay_cpio(
         for rel, dst, mode in gfx_items:
             src_p = os.path.join(graphics_dir, rel)
             if not os.path.isfile(src_p):
-                raise FileNotFoundError(f"缺少主线图形组件: {src_p}")
+                print(f"  [跳过] 缺少主线图形组件: {src_p}")
+                continue
             with open(src_p, "rb") as f:
                 chunks.append(cpio_entry(dst, mode, f.read(), ino))
                 ino += 1
