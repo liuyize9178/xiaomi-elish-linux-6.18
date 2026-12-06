@@ -51,23 +51,23 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           set -euo pipefail
-          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${ASSETS_REPO}.git" assets
+          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${ASSETS_REPO}.git" ci-assets
           mkdir -p backups/stock firmware
-          cp -r assets/firmware/. firmware/
+          cp -r ci-assets/firmware/. firmware/
           for p in boot_a vendor_boot_a dtbo_a; do
-            if [ -f "assets/partitions/${p}.img.xz" ]; then
-              xz -dkf "assets/partitions/${p}.img.xz"
+            if [ -f "ci-assets/partitions/${p}.img.xz" ]; then
+              xz -dkf "ci-assets/partitions/${p}.img.xz"
               mv "${p}.img" "backups/stock/${p}.img"
             fi
           done
-          cp assets/cmdline.txt assets/running.config backups/stock/ 2>/dev/null || true
+          cp ci-assets/cmdline.txt ci-assets/running.config backups/stock/ 2>/dev/null || true
           # 配置里 CONFIG_EXTRA_FIRMWARE_DIR="/src/firmware" 是绝对路径，原生环境需还原
           sudo mkdir -p /src
           sudo rm -rf /src/firmware
           sudo cp -r "${GITHUB_WORKSPACE}/firmware" /src/firmware
           echo "--- firmware ---"; find /src/firmware -type f | sort
           echo "--- partitions ---"; ls -la backups/stock/
-          rm -rf assets
+          rm -rf ci-assets
 
       - name: Download Linux ${{ env.KERNEL_VER }} source
         run: |
@@ -213,13 +213,13 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           set -euo pipefail
-          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${ASSETS_REPO}.git" assets
+          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${ASSETS_REPO}.git" ci-assets
           mkdir -p build/android-sysroot build/adbd-apex/bin build/adbd-apex/lib64
-          cp -r assets/android-sysroot/. build/android-sysroot/
-          cp assets/adbd-apex/bin/adbd build/adbd-apex/bin/
-          cp assets/adbd-apex/lib64/*.so build/adbd-apex/lib64/
-          cp assets/vendor-manifest-orig.xml build/ 2>/dev/null || true
-          rm -rf assets
+          cp -r ci-assets/android-sysroot/. build/android-sysroot/
+          cp ci-assets/adbd-apex/bin/adbd build/adbd-apex/bin/
+          cp ci-assets/adbd-apex/lib64/*.so build/adbd-apex/lib64/
+          cp ci-assets/vendor-manifest-orig.xml build/ 2>/dev/null || true
+          rm -rf ci-assets
           ls -la build/android-sysroot | head -5
 
       - name: Setup Android NDK
@@ -339,13 +339,13 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           set -euo pipefail
-          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${ASSETS_REPO}.git" assets
+          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${ASSETS_REPO}.git" ci-assets
           mkdir -p backups/stock
           for p in boot_a vendor_boot_a dtbo_a; do
-            xz -dkf "assets/partitions/${p}.img.xz"
+            xz -dkf "ci-assets/partitions/${p}.img.xz"
             mv "${p}.img" "backups/stock/${p}.img"
           done
-          rm -rf assets
+          rm -rf ci-assets
           ls -la backups/stock/
 
       - name: Download build artifacts
